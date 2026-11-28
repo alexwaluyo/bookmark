@@ -1,0 +1,25 @@
+FROM python:3.12-slim-bookworm
+
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends ca-certificates curl ffmpeg unzip util-linux \
+    && rm -rf /var/lib/apt/lists/*
+
+# yt-dlp needs a JavaScript runtime to read YouTube caption tracks.
+ARG DENO_VERSION=2.1.4
+RUN curl -fsSL -o /tmp/deno.zip \
+        "https://github.com/denoland/deno/releases/download/v${DENO_VERSION}/deno-x86_64-unknown-linux-gnu.zip" \
+    && unzip /tmp/deno.zip -d /usr/local/bin \
+    && chmod +x /usr/local/bin/deno \
+    && rm /tmp/deno.zip
+
+WORKDIR /app
+COPY requirements.txt .
+RUN pip install --no-cache-dir -r requirements.txt
+COPY src ./src
+COPY docker-entrypoint.sh /docker-entrypoint.sh
+RUN chmod +x /docker-entrypoint.sh \
+    && useradd --create-home --uid 1000 archive
+ENV PYTHONPATH=/app/src \
+    HF_HOME=/data/huggingface \
+    DATA_DIR=/data
+ENTRYPOINT ["/docker-entrypoint.sh"]
