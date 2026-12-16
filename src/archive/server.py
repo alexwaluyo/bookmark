@@ -41,7 +41,7 @@ PAGE = """<!doctype html>
 <body>
   <main>
     <h1>Ask the library</h1>
-    <p class="note">Answers come from what you have saved, using the local model. A question about a long save can take several minutes on a CPU.</p>
+    <p class="note">Answers come from what you have saved, using the local model. A question about a long save can take up to ten minutes on a CPU. Leave this tab open.</p>
     <form id="ask">
       <label for="token">Access token</label>
       <input id="token" name="token" type="password" autocomplete="current-password" required>
@@ -156,7 +156,7 @@ def create_app(
             log.exception("Ask failed")
             detail = "The local model could not answer."
             if "timed out" in str(exc).lower():
-                detail = "The local model took too long. Wait a minute and ask again."
+                detail = "The local model took too long. Wait a few minutes and ask again."
             raise HTTPException(status_code=502, detail=detail) from exc
         except Exception as exc:
             log.exception("Ask failed")

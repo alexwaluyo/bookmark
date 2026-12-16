@@ -69,12 +69,18 @@ def test_long_transcript_is_embedded_in_small_batches(tmp_path):
     class RecordingModel:
         def __init__(self) -> None:
             self.batches: list[list[str]] = []
+            self.unloaded_before_chat = False
+            self._chatted = False
 
         def embed(self, model, texts):
             self.batches.append(list(texts))
             return [[1.0, 0.0]] * len(texts)
 
+        def unload(self, model):
+            self.unloaded_before_chat = model == "embeddinggemma" and not self._chatted
+
         def chat(self, model, messages, num_ctx):
+            self._chatted = True
             return "Ship smaller slices."
 
     model = RecordingModel()
@@ -97,12 +103,16 @@ def test_long_transcript_is_embedded_in_small_batches(tmp_path):
     embedded = [text for batch in model.batches for text in batch]
     assert len(embedded) - 1 <= EMBED_CAP
     assert len(embedded) - 1 > 5
+    assert model.unloaded_before_chat
 
 
 def test_embed_timeout_still_answers_from_the_opening(tmp_path):
     class TimeoutModel:
         def embed(self, model, texts):
             raise OllamaError("POST /api/embed failed: timed out")
+
+        def unload(self, model):
+            return None
 
         def chat(self, model, messages, num_ctx):
             self.messages = messages

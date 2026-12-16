@@ -13,7 +13,7 @@ class Ollama:
     def __init__(self, base_url: str, client: httpx.Client | None = None) -> None:
         self.base = base_url.rstrip("/")
         self._owns_client = client is None
-        self.client = client or httpx.Client(timeout=300)
+        self.client = client or httpx.Client(timeout=600)
 
     def close(self) -> None:
         if self._owns_client:
@@ -47,7 +47,8 @@ class Ollama:
                 "keep_alive": keep_alive,
                 "options": {"temperature": 0.2, "num_ctx": num_ctx},
             },
-            timeout=300,
+            # A cold load of the 7B model on this CPU can exceed five minutes.
+            timeout=600,
         )
         message = body.get("message") or {}
         content = message.get("content")

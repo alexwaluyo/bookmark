@@ -44,7 +44,7 @@ On the laptop, in December 2026:
 - A Karakeep account exists. `KARAKEEP_API_KEY` is set. The transcript worker can list bookmarks (`HTTP 200`).
 - Saved items include Devouring Details (`devouringdetails.com`, 13 December), the Noah Levin YouTube talk (`qXQ1WzNxicE`, `youtu.be`, 14 December), DialKit (`dialkit.dev`, 16 December), and a text bookmark titled `Transcript qXQ1WzNxicE` (16 December).
 - Ask answered "Tell me what Devouring Details is." and cited `https://devouringdetails.com/`.
-- Asking for takeaways from the Noah Levin video failed with `httpx.ReadTimeout` inside `ollama.embed`. A later attempt got `POST /api/embed` 200, and the chat result was not confirmed. At 11:40pm Melbourne time on 16 December the same question on `http://127.0.0.1:8088` again showed "The local model could not answer." Do not treat question-answering over the transcript as done.
+- Asking for takeaways from the Noah Levin video is not done. The 11:40pm Melbourne attempt on 16 December showed "The local model could not answer." After the ask image was rebuilt, the same question at 12:41am on 17 December showed "The local model took too long. Wait a minute and ask again." That means ranking finished and the 7B answer model hit the five-minute limit.
 
 Items are added by pasting a URL into Karakeep's **New bookmark** box. The Chrome extension is not usable yet. See below.
 
@@ -65,13 +65,13 @@ The running compose file on the laptop was edited by hand. Those edits are not o
 - Chrome extension Karakeep 1.2.14 cannot sign in to this server. Chrome was only asked to allow `https://karakeep.invalid/*`. The error "Couldn't connect to this Karakeep server" happens before the password is checked. Saving from the Karakeep page works. Fixing the extension is upstream of this repo.
 - A PDF has not been saved yet. The next check is to drop one on **New bookmark**.
 - X sync has never run.
-- Asking about the Noah Levin video still shows "The local model could not answer." on the laptop, because that machine is running the previous ask image. The code now embeds a long save in batches of four, and a timeout uses the opening of each saved item instead of failing the question. A cold chat can still time out at 300 seconds and then the page says to wait a minute and ask again.
+- The rebuilt ask image still cannot finish the Noah Levin question. Ranking now runs in small batches, then the answer model times out. The code waits ten minutes for that answer and unloads the embedding model first so the 7B model can load. The laptop needs another ask-image rebuild before that applies.
 - The transcript worker marks a failed video `error` and then tries it again on the next loop. Each Whisper attempt unloads the 7B model, so the next question starts cold.
 - The laptop sleeps. After sleep, Docker's published ports can accept a connection and return an empty reply until Docker Desktop is quit and opened again, then `docker compose up -d`.
 
 ## Next work
 
-1. On the laptop, rebuild and restart the ask container from this change, then ask the Noah Levin question again. The answer should cite `Transcript qXQ1WzNxicE`. This checkout cannot open the laptop. The transcript worker still retries a failed video and unloads the 7B model each time.
+1. On the laptop, rebuild and restart the ask container again, then ask the Noah Levin question once and leave the tab open. The answer should cite `Transcript qXQ1WzNxicE`. This checkout cannot open the laptop. The transcript worker still retries a failed video and unloads the 7B model each time.
 2. Drop a PDF on **New bookmark** and confirm the text is searchable.
 3. Leave X until the owner asks for it.
 4. Do not commit `.env`. Do not overwrite the laptop's port 3080 mapping just to match `main`.
@@ -80,3 +80,4 @@ The running compose file on the laptop was edited by hand. Those edits are not o
 
 - 16 December 2026. Added this handoff and the rule to update it in the same change as every commit and every merge to `main`. Pull request #3. No runtime change.
 - 16 December 2026, 11:40pm Melbourne time. The Noah Levin question failed again on the laptop's current ask image. The ask code now embeds long saves in small batches and still answers when embedding times out. Not verified on the laptop until that image is rebuilt.
+- 17 December 2026, 12:41am Melbourne time. The rebuilt page showed "The local model took too long." The answer model now has ten minutes, and the embedding model is unloaded before it loads. Not verified on the laptop until the ask image is rebuilt again.

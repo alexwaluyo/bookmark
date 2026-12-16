@@ -68,7 +68,9 @@ def test_ask_says_when_the_model_times_out():
         headers={"Authorization": "Bearer token"},
     )
     assert response.status_code == 502
-    assert response.json()["detail"] == "The local model took too long. Wait a minute and ask again."
+    assert response.json()["detail"] == (
+        "The local model took too long. Wait a few minutes and ask again."
+    )
 
 
 def test_page_is_served():

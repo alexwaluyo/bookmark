@@ -21,8 +21,9 @@ log = logging.getLogger(__name__)
 
 NO_MATCH = "Nothing in the library matched that question."
 # One embed call with every chunk of a long transcript exceeds the 180s
-# limit on this CPU. Rank a sample, a few passages at a time.
-EMBED_CAP = 24
+# limit on this CPU. Rank a short sample, then drop the embedding model
+# so the 7B answer model can load.
+EMBED_CAP = 8
 EMBED_BATCH = 4
 
 
@@ -138,6 +139,7 @@ def answer_question(
         selected = choose_passages(ollama, settings, question, candidates)
         if not selected:
             return Answer(text=NO_MATCH, sources=[])
+        ollama.unload(settings.embed_model)
         reply = ollama.chat(
             settings.answer_model,
             build_messages(question, selected),
