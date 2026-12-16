@@ -6,8 +6,14 @@ RUN apt-get update \
 
 # yt-dlp needs a JavaScript runtime to read YouTube caption tracks.
 ARG DENO_VERSION=2.1.4
-RUN curl -fsSL -o /tmp/deno.zip \
-        "https://github.com/denoland/deno/releases/download/v${DENO_VERSION}/deno-x86_64-unknown-linux-gnu.zip" \
+ARG TARGETARCH
+RUN case "$TARGETARCH" in \
+      amd64) DENO_TARGET=x86_64-unknown-linux-gnu ;; \
+      arm64) DENO_TARGET=aarch64-unknown-linux-gnu ;; \
+      *) echo "unsupported architecture: $TARGETARCH" >&2; exit 1 ;; \
+    esac \
+    && curl -fsSL -o /tmp/deno.zip \
+        "https://github.com/denoland/deno/releases/download/v${DENO_VERSION}/deno-${DENO_TARGET}.zip" \
     && unzip /tmp/deno.zip -d /usr/local/bin \
     && chmod +x /usr/local/bin/deno \
     && rm /tmp/deno.zip
