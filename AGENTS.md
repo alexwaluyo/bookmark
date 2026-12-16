@@ -2,6 +2,8 @@
 
 Read this before changing the project. It is the state on 16 December 2026. `README.md` is the runbook. This file is what has actually happened.
 
+After every commit, and again after every merge to `main`, update this file in that same change so it matches what just landed. Record what changed, what was verified, and what is still open. Do not leave this file one commit behind. A docs-only change still gets a line in Recent changes.
+
 ## What this is
 
 A private reading library for one person. Karakeep (image only, AGPL-3.0) stores bookmarks, crawls pages, summarises, and tags. This MIT repo does not vendor Karakeep. It adds three workers beside the official image:
@@ -73,3 +75,7 @@ The running compose file on the laptop was edited by hand. Those edits are not o
 2. Drop a PDF on **New bookmark** and confirm the text is searchable.
 3. Leave X until the owner asks for it.
 4. Do not commit `.env`. Do not overwrite the laptop's port 3080 mapping just to match `main`.
+
+## Recent changes
+
+- 16 December 2026. Added this handoff and the rule to update it in the same change as every commit and every merge to `main`. Pull request #3. No runtime change.
