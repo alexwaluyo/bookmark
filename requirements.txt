@@ -4,5 +4,5 @@ uvicorn>=0.32
 requests>=2.32
 requests-oauthlib>=2.0
 faster-whisper>=1.1
-av>=14
+av>=18,<19
 yt-dlp>=2024.12
