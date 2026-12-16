@@ -12,7 +12,7 @@ from archive.ask import Answer, answer_question
 from archive.config import Settings, load_settings
 from archive.heavy import Busy
 from archive.karakeep import Karakeep
-from archive.ollama import Ollama
+from archive.ollama import Ollama, OllamaError
 
 log = logging.getLogger(__name__)
 
@@ -41,7 +41,7 @@ PAGE = """<!doctype html>
 <body>
   <main>
     <h1>Ask the library</h1>
-    <p class="note">Answers come from what you have saved, using the local model. A question can take a minute on a CPU.</p>
+    <p class="note">Answers come from what you have saved, using the local model. A question about a long save can take several minutes on a CPU.</p>
     <form id="ask">
       <label for="token">Access token</label>
       <input id="token" name="token" type="password" autocomplete="current-password" required>
@@ -152,6 +152,12 @@ def create_app(
             raise HTTPException(status_code=503, detail=str(exc)) from exc
         except ValueError as exc:
             raise HTTPException(status_code=400, detail=str(exc)) from exc
+        except OllamaError as exc:
+            log.exception("Ask failed")
+            detail = "The local model could not answer."
+            if "timed out" in str(exc).lower():
+                detail = "The local model took too long. Wait a minute and ask again."
+            raise HTTPException(status_code=502, detail=detail) from exc
         except Exception as exc:
             log.exception("Ask failed")
             raise HTTPException(status_code=502, detail="The local model could not answer.") from exc

@@ -20,7 +20,10 @@ class Ollama:
             self.client.close()
 
     def _post(self, path: str, payload: dict, timeout: float) -> dict:
-        response = self.client.post(self.base + path, json=payload, timeout=timeout)
+        try:
+            response = self.client.post(self.base + path, json=payload, timeout=timeout)
+        except httpx.HTTPError as exc:
+            raise OllamaError(f"POST {path} failed: {exc}") from exc
         if response.status_code >= 400:
             raise OllamaError(
                 f"POST {path} returned {response.status_code}: {response.text[:300]}"

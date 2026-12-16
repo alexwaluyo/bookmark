@@ -20,6 +20,10 @@ from archive.passages import (
 log = logging.getLogger(__name__)
 
 NO_MATCH = "Nothing in the library matched that question."
+# One embed call with every chunk of a long transcript exceeds the 180s
+# limit on this CPU. Rank a sample, a few passages at a time.
+EMBED_CAP = 24
+EMBED_BATCH = 4
 
 
 @dataclass(frozen=True)
@@ -61,22 +65,41 @@ def search_bookmarks(karakeep: Karakeep, question: str) -> list[dict]:
     return hits
 
 
+def _sample_passages(passages: list[Passage], limit: int) -> list[Passage]:
+    if len(passages) <= limit:
+        return list(passages)
+    step = len(passages) / limit
+    last = len(passages) - 1
+    return [passages[min(last, int(index * step))] for index in range(limit)]
+
+
+def _embed_texts(ollama: Ollama, model: str, texts: list[str]) -> list[list[float]]:
+    vectors: list[list[float]] = []
+    for start in range(0, len(texts), EMBED_BATCH):
+        vectors.extend(ollama.embed(model, texts[start : start + EMBED_BATCH]))
+    return vectors
+
+
 def choose_passages(
     ollama: Ollama, settings: Settings, question: str, candidates: list[Passage]
 ) -> list[Passage]:
     if len(candidates) <= 5:
         return candidates
+    pool = _sample_passages(candidates, EMBED_CAP)
     try:
-        vectors = ollama.embed(
-            settings.embed_model, [question, *[passage.text for passage in candidates]]
+        vectors = _embed_texts(
+            ollama,
+            settings.embed_model,
+            [question, *[passage.text for passage in pool]],
         )
     except OllamaError:
         log.exception("Embedding failed; using the opening passage of each bookmark.")
         return _first_of_each(candidates, limit=5)
+    if len(vectors) != len(pool) + 1:
+        log.error("Embedding returned %s vectors for %s passages.", len(vectors), len(pool))
+        return _first_of_each(candidates, limit=5)
     query, *passage_vectors = vectors
-    ranked = rank_passages(
-        query, list(zip(candidates, passage_vectors)), limit=5
-    )
+    ranked = rank_passages(query, list(zip(pool, passage_vectors)), limit=5)
     return ranked or _first_of_each(candidates, limit=5)
 
 
