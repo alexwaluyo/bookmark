@@ -26,7 +26,7 @@ The machine in use is the owner's MacBook Pro with 16 GB of RAM. It sleeps. It i
 
 ## What is in git
 
-`main` contains the stack from pull request #1 and the transcript image fix from pull request #2 (merged 16 December 2026).
+`main` contains the stack from pull request #1, the transcript image fix from pull request #2, and this handoff from pull request #3. Pull requests #2 and #3 both merged on 16 December 2026. #3 merged at 11:38pm Melbourne time.
 
 Pull request #2 does two things:
 
@@ -78,4 +78,4 @@ The running compose file on the laptop was edited by hand. Those edits are not o
 
 ## Recent changes
 
-- 16 December 2026. Added this handoff and the rule to update it in the same change as every commit and every merge to `main`. Pull request #3. No runtime change.
+- 16 December 2026, 11:38pm Melbourne time. Pull request #3 merged to `main`. It added this handoff and the rule to update it after every commit and every merge to `main`. No runtime change.
