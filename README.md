@@ -50,6 +50,8 @@ Create a developer app that you own, and put the OAuth 1.0a consumer and access 
 
 Leave the X variables empty and the sync waits, doing nothing.
 
+Progress, the laptop's real ports, and what is still unfinished are in [AGENTS.md](AGENTS.md).
+
 ## Tests
 
 ```bash
