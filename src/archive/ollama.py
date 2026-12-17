@@ -13,14 +13,17 @@ class Ollama:
     def __init__(self, base_url: str, client: httpx.Client | None = None) -> None:
         self.base = base_url.rstrip("/")
         self._owns_client = client is None
-        self.client = client or httpx.Client(timeout=300)
+        self.client = client or httpx.Client(timeout=600)
 
     def close(self) -> None:
         if self._owns_client:
             self.client.close()
 
     def _post(self, path: str, payload: dict, timeout: float) -> dict:
-        response = self.client.post(self.base + path, json=payload, timeout=timeout)
+        try:
+            response = self.client.post(self.base + path, json=payload, timeout=timeout)
+        except httpx.HTTPError as exc:
+            raise OllamaError(f"POST {path} failed: {exc}") from exc
         if response.status_code >= 400:
             raise OllamaError(
                 f"POST {path} returned {response.status_code}: {response.text[:300]}"
@@ -44,7 +47,8 @@ class Ollama:
                 "keep_alive": keep_alive,
                 "options": {"temperature": 0.2, "num_ctx": num_ctx},
             },
-            timeout=300,
+            # A cold load of the 7B model on this CPU can exceed five minutes.
+            timeout=600,
         )
         message = body.get("message") or {}
         content = message.get("content")

@@ -3,6 +3,7 @@ from fastapi.testclient import TestClient
 from archive.ask import Answer
 from archive.config import Settings
 from archive.heavy import Busy
+from archive.ollama import OllamaError
 from archive.server import create_app
 
 
@@ -54,6 +55,22 @@ def test_ask_reports_when_a_transcript_holds_the_machine():
         headers={"Authorization": "Bearer token"},
     )
     assert response.status_code == 503
+
+
+def test_ask_says_when_the_model_times_out():
+    def answerer(_question: str) -> Answer:
+        raise OllamaError("POST /api/chat failed: timed out")
+
+    client = TestClient(create_app(settings(), answerer=answerer))
+    response = client.post(
+        "/ask",
+        json={"question": "hello"},
+        headers={"Authorization": "Bearer token"},
+    )
+    assert response.status_code == 502
+    assert response.json()["detail"] == (
+        "The local model took too long. Wait a few minutes and ask again."
+    )
 
 
 def test_page_is_served():
